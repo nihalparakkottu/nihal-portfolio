@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superstore Sales Dashboard | Nihal Parakkottu</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="assets/superstore_data.js"></script>
+  <style>
+    body { background:#07111f; }
+    .db-hero { background:linear-gradient(135deg,#050b18,#0f1f3d); padding:110px 0 36px; border-bottom:1px solid var(--border); }
+    .db-body  { min-height:100vh; padding:30px 0 80px; }
+
+    /* ── Slicer bar ── */
+    .slicer-bar {
+      display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;
+      background:rgba(15,31,61,0.75); border:1px solid var(--border);
+      border-radius:14px; padding:16px 20px; margin-bottom:26px;
+      backdrop-filter:blur(12px);
+    }
+    .slicer-group { display:flex; flex-direction:column; gap:5px; }
+    .slicer-label { font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--cyan); }
+    .slicer-select {
+      background:#0a1628; border:1px solid var(--border); color:var(--text);
+      border-radius:8px; padding:7px 30px 7px 11px; font-size:.84rem; cursor:pointer;
+      font-family:var(--font-body); transition:border-color .2s;
+      -webkit-appearance:none; appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 10px center; min-width:140px;
+    }
+    .slicer-select:focus { outline:none; border-color:var(--blue-light); }
+    .slicer-reset {
+      background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.25);
+      color:#f87171; border-radius:8px; padding:7px 16px; font-size:.82rem;
+      font-weight:600; cursor:pointer; transition:all .25s; white-space:nowrap; align-self:flex-end;
+    }
+    .slicer-reset:hover { background:rgba(239,68,68,0.22); }
+    .record-count { margin-left:auto; align-self:center; font-size:.79rem; color:var(--text-dim); }
+
+    /* ── KPIs ── */
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:24px; }
+    @media(max-width:1100px){ .kpi-grid{grid-template-columns:repeat(3,1fr);} }
+    @media(max-width:700px) { .kpi-grid{grid-template-columns:repeat(2,1fr);} }
+    .kpi-card {
+      background:linear-gradient(135deg,rgba(15,31,61,.95),rgba(10,22,40,.98));
+      border:1px solid var(--border); border-radius:13px; padding:18px 16px;
+      position:relative; overflow:hidden; transition:all .3s;
+    }
+    .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:3px 3px 0 0; }
+    .kpi-card.blue::before   { background:linear-gradient(90deg,#2563eb,#06b6d4); }
+    .kpi-card.green::before  { background:linear-gradient(90deg,#10b981,#34d399); }
+    .kpi-card.gold::before   { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+    .kpi-card.purple::before { background:linear-gradient(90deg,#8b5cf6,#a78bfa); }
+    .kpi-card.red::before    { background:linear-gradient(90deg,#ef4444,#f87171); }
+    .kpi-card:hover { transform:translateY(-3px); border-color:rgba(99,179,255,.3); box-shadow:0 0 24px rgba(37,99,235,.2); }
+    .kpi-label { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--text-muted); margin-bottom:8px; }
+    .kpi-value { font-family:var(--font-head); font-size:1.65rem; font-weight:800; color:#fff; margin-bottom:3px; transition:all .4s; }
+    .kpi-sub   { font-size:.73rem; color:var(--text-dim); }
+    .kpi-icon  { position:absolute; right:12px; top:12px; font-size:1.5rem; opacity:.18; }
+
+    /* ── Charts ── */
+    .charts-row { display:grid; gap:18px; margin-bottom:18px; }
+    .row-2 { grid-template-columns:1.55fr 1fr; }
+    .row-3 { grid-template-columns:1fr 1fr 1fr; }
+    @media(max-width:900px){ .row-2,.row-3{grid-template-columns:1fr;} }
+    .chart-card {
+      background:rgba(15,31,61,.8); border:1px solid var(--border);
+      border-radius:13px; padding:20px; backdrop-filter:blur(12px); transition:border-color .3s;
+    }
+    .chart-card:hover { border-color:rgba(99,179,255,.2); }
+    .chart-title { font-family:var(--font-head); font-size:.92rem; font-weight:700; color:#e2e8f0; margin-bottom:2px; }
+    .chart-sub   { font-size:.72rem; color:var(--text-dim); margin-bottom:14px; }
+
+    /* ── State table ── */
+    .db-table { width:100%; border-collapse:collapse; font-size:.81rem; }
+    .db-table th { text-align:left; padding:7px 10px; color:var(--text-muted); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; border-bottom:1px solid var(--border); }
+    .db-table td { padding:8px 10px; border-bottom:1px solid rgba(99,179,255,.04); color:#cbd5e1; }
+    .db-table tr:last-child td { border-bottom:none; }
+    .db-table tr:hover td { background:rgba(37,99,235,.05); }
+    .rank-badge { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:.7rem; font-weight:700; }
+    .rank-1 { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#000; }
+    .rank-2 { background:rgba(148,163,184,.25); color:#fff; }
+    .rank-3 { background:rgba(180,120,60,.35); color:#f59e0b; }
+  </style>
+</head>
+<body>
+
+<nav class="nav scrolled">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">MNihal.dev</a>
+    <a href="index.html" class="btn-outline" style="font-size:.85rem;padding:9px 20px;">← Back to Portfolio</a>
+  </div>
+</nav>
+
+<div class="db-hero">
+  <div class="container">
+    <a href="index.html" class="project-back">← Back to Portfolio</a>
+    <div class="project-hero-tag">📊 Interactive Analytics Dashboard · 9,994 Records · Power BI Style</div>
+    <h1 class="project-hero-title">Superstore Sales Dashboard</h1>
+    <p class="project-hero-desc">Live interactive dashboard with real-time filters — slice by Region, Segment, Category, and Year. All charts update instantly from 9,994 order records.</p>
+    <div class="project-hero-meta">
+      <div class="project-meta-item"><span class="project-meta-label">Dataset:</span> Sample Superstore (Tableau Public)</div>
+      <div class="project-meta-item"><span class="project-meta-label">Records:</span> 9,994 orders · 21 columns</div>
+      <div class="project-meta-item"><span class="project-meta-label">Period:</span> 2014–2017</div>
+      <div class="project-meta-item"><span class="project-meta-label">Tools:</span> JavaScript · Chart.js · Python</div>
+    </div>
+  </div>
+</div>
+
+<div class="db-body">
+  <div class="container">
+
+    <!-- Slicer Bar -->
+    <div class="slicer-bar">
+      <div class="slicer-group">
+        <span class="slicer-label">📍 Region</span>
+        <select class="slicer-select" id="slRegion" onchange="applyFilters()">
+          <option value="">All Regions</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <span class="slicer-label">👥 Segment</span>
+        <select class="slicer-select" id="slSegment" onchange="applyFilters()">
+          <option value="">All Segments</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <span class="slicer-label">🏷️ Category</span>
+        <select class="slicer-select" id="slCategory" onchange="applyFilters()">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+      <div class="slicer-group">
+        <span class="slicer-label">📅 Year</span>
+        <select class="slicer-select" id="slYear" onchange="applyFilters()">
+          <option value="">All Years</option>
+        </select>
+      </div>
+      <button class="slicer-reset" onclick="resetFilters()">✕ Reset</button>
+      <span class="record-count" id="recordCount"></span>
+    </div>
+
+    <!-- KPIs (5 cards) -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue"><span class="kpi-icon">💰</span>
+        <div class="kpi-label">Total Sales</div><div class="kpi-value" id="kSales">—</div><div class="kpi-sub">Gross revenue</div></div>
+      <div class="kpi-card green"><span class="kpi-icon">📈</span>
+        <div class="kpi-label">Total Profit</div><div class="kpi-value" id="kProfit">—</div><div class="kpi-sub" id="kMargin">Profit margin</div></div>
+      <div class="kpi-card gold"><span class="kpi-icon">📦</span>
+        <div class="kpi-label">Orders</div><div class="kpi-value" id="kOrders">—</div><div class="kpi-sub">Unique order IDs</div></div>
+      <div class="kpi-card purple"><span class="kpi-icon">🏷️</span>
+        <div class="kpi-label">Avg Discount</div><div class="kpi-value" id="kDiscount">—</div><div class="kpi-sub">Across all orders</div></div>
+      <div class="kpi-card red"><span class="kpi-icon">📊</span>
+        <div class="kpi-label">Avg Order Value</div><div class="kpi-value" id="kAOV">—</div><div class="kpi-sub">Sales ÷ orders</div></div>
+    </div>
+
+    <!-- Row 1: Trend + Region -->
+    <div class="charts-row row-2">
+      <div class="chart-card">
+        <div class="chart-title">Monthly Sales & Profit Trend</div>
+        <div class="chart-sub">Revenue vs Profit over time</div>
+        <canvas id="trendChart" height="110"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Sales by Region</div>
+        <div class="chart-sub">Revenue share across US regions</div>
+        <canvas id="regionChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Row 2: Category + Segment + Ship -->
+    <div class="charts-row row-3">
+      <div class="chart-card">
+        <div class="chart-title">Sales by Category</div>
+        <div class="chart-sub">Furniture · Office · Technology</div>
+        <canvas id="categoryChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Customer Segment</div>
+        <div class="chart-sub">Consumer · Corporate · Home Office</div>
+        <canvas id="segmentChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Ship Mode</div>
+        <div class="chart-sub">Orders by shipping preference</div>
+        <canvas id="shipChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Row 3: Sub-cat + States -->
+    <div class="charts-row row-2">
+      <div class="chart-card">
+        <div class="chart-title">Profit by Sub-Category</div>
+        <div class="chart-sub">Top performers and loss-makers</div>
+        <canvas id="subCatChart" height="280"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Top 10 States by Sales</div>
+        <div class="chart-sub">Ranked by total revenue</div>
+        <table class="db-table" id="stateTable">
+          <thead><tr><th>#</th><th>State</th><th>Sales</th><th>Profit</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>© 2025 <span>Muhammed Nihal Parakkottu</span> · Superstore dataset via Tableau Public · <a href="index.html" style="color:var(--blue-light)">← Portfolio</a></p>
+  </div>
+</footer>
+
+<script>
+// ── Column indices ─────────────────────────────────────────────
+const C = SUPERSTORE.columns;
+const iOrderID  = C.indexOf('Order ID');
+const iDate     = C.indexOf('Order Date');
+const iSales    = C.indexOf('Sales');
+const iProfit   = C.indexOf('Profit');
+const iDiscount = C.indexOf('Discount');
+const iCat      = C.indexOf('Category');
+const iSubCat   = C.indexOf('Sub-Category');
+const iRegion   = C.indexOf('Region');
+const iState    = C.indexOf('State');
+const iSegment  = C.indexOf('Segment');
+const iShip     = C.indexOf('Ship Mode');
+
+const PALETTE = ['#2563eb','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6'];
+const ax = { ticks:{color:'#64748b',font:{size:10}}, grid:{color:'rgba(99,179,255,0.06)'}, border:{color:'transparent'} };
+const leg = { labels:{color:'#94a3b8',font:{family:'Inter',size:11}} };
+const charts = {};
+
+function fmtK(n){ return n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0); }
+function pn(s){ return parseFloat(s)||0; }
+
+// ── Populate filter options ────────────────────────────────────
+function populateFilters() {
+  const fo = SUPERSTORE.filterOpts;
+  const fill = (id, vals) => { const s=document.getElementById(id); vals.forEach(v=>{ const o=new Option(v,v); s.add(o); }); };
+  fill('slRegion',   fo.regions);
+  fill('slSegment',  fo.segments);
+  fill('slCategory', fo.categories);
+  fill('slYear',     fo.years);
+}
+
+// ── Filter rows ────────────────────────────────────────────────
+function getFilteredRows() {
+  const r = document.getElementById('slRegion').value;
+  const s = document.getElementById('slSegment').value;
+  const c = document.getElementById('slCategory').value;
+  const y = document.getElementById('slYear').value;
+  return SUPERSTORE.rows.filter(row =>
+    (!r || row[iRegion]  === r) &&
+    (!s || row[iSegment] === s) &&
+    (!c || row[iCat]     === c) &&
+    (!y || row[iDate].split('/')[2] === y)
+  );
+}
+
+function resetFilters() {
+  ['slRegion','slSegment','slCategory','slYear'].forEach(id => document.getElementById(id).value = '');
+  applyFilters();
+}
+
+// ── Main render ────────────────────────────────────────────────
+function applyFilters() {
+  const rows = getFilteredRows();
+  document.getElementById('recordCount').textContent = `${rows.length.toLocaleString()} records shown`;
+  renderAll(rows);
+}
+
+function groupSum(rows, keyIdx, valIdx) {
+  const acc = {};
+  rows.forEach(r => { const k=r[keyIdx]||'?'; acc[k]=(acc[k]||0)+pn(r[valIdx]); });
+  return Object.entries(acc).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderAll(rows) {
+  if (!rows.length) return;
+
+  // KPIs
+  const sales    = rows.reduce((a,r)=>a+pn(r[iSales]),0);
+  const profit   = rows.reduce((a,r)=>a+pn(r[iProfit]),0);
+  const orders   = new Set(rows.map(r=>r[iOrderID])).size;
+  const discount = rows.reduce((a,r)=>a+pn(r[iDiscount]),0)/rows.length;
+  const aov      = sales/orders;
+  document.getElementById('kSales').textContent    = fmtK(sales);
+  document.getElementById('kProfit').textContent   = fmtK(profit);
+  document.getElementById('kOrders').textContent   = orders.toLocaleString();
+  document.getElementById('kDiscount').textContent = (discount*100).toFixed(1)+'%';
+  document.getElementById('kAOV').textContent      = fmtK(aov);
+  document.getElementById('kMargin').textContent   = `${(profit/sales*100).toFixed(1)}% margin`;
+
+  // Monthly trend
+  const monthly = {};
+  rows.forEach(r => {
+    const parts = r[iDate].split('/');
+    if(parts.length===3){ const k=`${parts[2]}-${parts[0].padStart(2,'0')}`;
+      if(!monthly[k]) monthly[k]={s:0,p:0};
+      monthly[k].s+=pn(r[iSales]); monthly[k].p+=pn(r[iProfit]); }
+  });
+  const mkeys = Object.keys(monthly).sort();
+  const mnames=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mlabels = mkeys.map(k=>{ const [y,m]=k.split('-'); return `${mnames[+m]} ${y.slice(2)}`; });
+  mkChart('trendChart','line',mlabels,[
+    {label:'Sales', data:mkeys.map(k=>+monthly[k].s.toFixed(0)),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.09)',tension:.4,fill:true,pointRadius:0},
+    {label:'Profit',data:mkeys.map(k=>+monthly[k].p.toFixed(0)),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.06)',tension:.4,fill:true,pointRadius:0}
+  ],{plugins:{legend:leg},scales:{x:{...ax,ticks:{...ax.ticks,maxTicksLimit:12}},y:{...ax,ticks:{...ax.ticks,callback:v=>'$'+(v/1e3).toFixed(0)+'K'}}}});
+
+  // Region donut
+  const reg = groupSum(rows, iRegion, iSales);
+  mkChart('regionChart','doughnut',reg.map(([k])=>k),[{data:reg.map(([,v])=>+v.toFixed(0)),backgroundColor:PALETTE,borderColor:'transparent',hoverOffset:8}],{plugins:{legend:leg},cutout:'62%'});
+
+  // Category bar
+  const cat = groupSum(rows, iCat, iSales);
+  mkChart('categoryChart','bar',cat.map(([k])=>k),[{data:cat.map(([,v])=>+v.toFixed(0)),backgroundColor:PALETTE,borderRadius:7}],
+    {plugins:{legend:{display:false}},scales:{x:ax,y:{...ax,ticks:{...ax.ticks,callback:v=>'$'+(v/1e3).toFixed(0)+'K'}}}});
+
+  // Segment pie
+  const seg = groupSum(rows, iSegment, iSales);
+  mkChart('segmentChart','pie',seg.map(([k])=>k),[{data:seg.map(([,v])=>+v.toFixed(0)),backgroundColor:[PALETTE[0],PALETTE[1],PALETTE[2]],borderColor:'transparent',hoverOffset:8}],{plugins:{legend:leg}});
+
+  // Ship mode bar
+  const ship = groupSum(rows, iShip, iSales);
+  mkChart('shipChart','bar',ship.map(([k])=>k),[{data:ship.map(([,v])=>+v.toFixed(0)),backgroundColor:PALETTE.slice(2),borderRadius:7}],
+    {plugins:{legend:{display:false}},scales:{x:{...ax,ticks:{...ax.ticks,maxRotation:20}},y:{...ax,ticks:{...ax.ticks,callback:v=>'$'+(v/1e3).toFixed(0)+'K'}}}});
+
+  // Sub-category profit horizontal
+  const sub = groupSum(rows, iSubCat, iProfit);
+  const subColors = sub.map(([,v])=>v>=0?'rgba(16,185,129,0.78)':'rgba(239,68,68,0.78)');
+  mkChart('subCatChart','bar',sub.map(([k])=>k),[{data:sub.map(([,v])=>+v.toFixed(0)),backgroundColor:subColors,borderRadius:4}],
+    {indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...ax,ticks:{...ax.ticks,callback:v=>'$'+(v/1e3).toFixed(0)+'K'}},y:ax}});
+
+  // Top 10 states
+  const stm = {};
+  rows.forEach(r=>{ const st=r[iState]||'?'; if(!stm[st]) stm[st]={s:0,p:0}; stm[st].s+=pn(r[iSales]); stm[st].p+=pn(r[iProfit]); });
+  const top10 = Object.entries(stm).sort((a,b)=>b[1].s-a[1].s).slice(0,10);
+  document.querySelector('#stateTable tbody').innerHTML = top10.map(([st,{s,p}],i)=>{
+    const cls=i<3?`rank-${i+1}`:''; const pc=p>=0?'#10b981':'#f87171';
+    return `<tr><td><span class="rank-badge ${cls}">${i+1}</span></td><td>${st}</td><td>${fmtK(s)}</td><td style="color:${pc}">${fmtK(p)}</td></tr>`;
+  }).join('');
+}
+
+function mkChart(id,type,labels,datasets,options){
+  const ctx=document.getElementById(id).getContext('2d');
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,animation:{duration:500},...options}});
+}
+
+// ── Init ───────────────────────────────────────────────────────
+populateFilters();
+applyFilters();
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

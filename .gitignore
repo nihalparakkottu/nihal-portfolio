@@ -1,0 +1,16 @@
+# Demo files
+glass_card_demo.html
+
+# Python cache
+*.pyc
+__pycache__/
+*.py
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+*.code-workspace

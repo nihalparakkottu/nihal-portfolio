@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Housing Price Prediction | Nihal Parakkottu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .nb-wrap {
+      background: #0a1628; border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; margin-top: 32px; box-shadow: var(--shadow);
+    }
+    .nb-bar {
+      background: rgba(15,31,61,0.95); padding: 14px 20px;
+      display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border);
+    }
+    .nb-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .nb-title-bar { font-size: 0.82rem; color: var(--text-muted); flex: 1; text-align: center; }
+    .nb-iframe { width: 100%; height: 85vh; border: none; display: block; background: #fff; }
+    .nb-fallback {
+      display: none; padding: 48px 32px; text-align: center;
+      background: rgba(15,31,61,0.6);
+    }
+    .nb-fallback h3 { font-size: 1.2rem; margin-bottom: 12px; color: var(--text); }
+    .nb-fallback p  { color: var(--text-muted); margin-bottom: 24px; }
+    .methodology-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 18px; margin-top: 28px; }
+    .method-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 22px; transition: all 0.3s;
+    }
+    .method-card:hover { border-color: rgba(99,179,255,0.3); transform: translateY(-4px); }
+    .method-icon { font-size: 2rem; margin-bottom: 12px; }
+    .method-title { font-weight: 700; margin-bottom: 8px; }
+    .method-desc  { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+    .tech-tags    { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .tech-tag     { background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.25); color: var(--blue-light); font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 50px; }
+    .results-row  { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 28px; }
+    @media(max-width:600px){ .results-row{ grid-template-columns:1fr; } }
+    .result-card  { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; text-align: center; }
+    .result-value { font-family: var(--font-head); font-size: 2rem; font-weight: 800; background: linear-gradient(135deg,var(--blue-light),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom: 6px; }
+    .result-label { font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<nav class="nav scrolled">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">MNihal.dev</a>
+    <a href="index.html" class="btn-outline" style="font-size:0.85rem;padding:9px 20px;">← Back to Portfolio</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="project-hero">
+  <div class="container">
+    <a href="index.html" class="project-back">← Back to Portfolio</a>
+    <div class="project-hero-tag">🏠 Machine Learning · Python · Linear Regression</div>
+    <h1 class="project-hero-title">Housing Price Prediction<br>Using Linear Regression</h1>
+    <p class="project-hero-desc">A supervised machine learning project built in Python to predict house prices based on property area. The project covers end-to-end data science workflow — from EDA and preprocessing to model training, evaluation, and visualisation.</p>
+    <div class="project-hero-meta">
+      <div class="project-meta-item"><span class="project-meta-label">Language:</span> Python 3</div>
+      <div class="project-meta-item"><span class="project-meta-label">Model:</span> Linear Regression</div>
+      <div class="project-meta-item"><span class="project-meta-label">Libraries:</span> Pandas · NumPy · Scikit-Learn · Matplotlib</div>
+      <div class="project-meta-item"><span class="project-meta-label">Notebook:</span> Jupyter (.ipynb)</div>
+    </div>
+    <div style="margin-top:24px;">
+      <a href="https://github.com/nihalparakkottu/Simple_HousePricePrediction" target="_blank" class="btn-primary" style="display:inline-flex;">🐙 View on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<!-- Results KPIs -->
+<section class="project-section" style="background:var(--bg2);">
+  <div class="container">
+    <span class="section-label">Model Performance</span>
+    <h2 class="section-title" style="font-size:1.8rem;">Key Results</h2>
+    <div class="results-row">
+      <div class="result-card reveal">
+        <div class="result-value">R²</div>
+        <div class="result-label">Model Goodness-of-Fit<br>Linear Regression Score</div>
+      </div>
+      <div class="result-card reveal reveal-delay-1">
+        <div class="result-value">LR</div>
+        <div class="result-label">Algorithm Used<br>Simple Linear Regression</div>
+      </div>
+      <div class="result-card reveal reveal-delay-2">
+        <div class="result-value">100%</div>
+        <div class="result-label">Python Pipeline<br>End-to-End Workflow</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Notebook Viewer -->
+<section class="project-section">
+  <div class="container">
+    <span class="section-label">Interactive Notebook</span>
+    <h2 class="section-title" style="font-size:1.8rem;">Jupyter Notebook Viewer</h2>
+    <p style="color:var(--text-muted);margin-bottom:8px;">The full notebook is rendered below via <strong style="color:var(--blue-light)">nbviewer.org</strong> — view all code cells, outputs, and visualisations without installing anything.</p>
+
+    <!-- sklearn warning note -->
+    <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;">
+      <span style="font-size:1.3rem;flex-shrink:0;">⚠️</span>
+      <div>
+        <div style="font-weight:700;color:var(--gold);font-size:0.9rem;margin-bottom:6px;">Note on the Last Code Cell — sklearn UserWarning</div>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin:0;line-height:1.7;">
+          The final prediction cell shows a <code style="background:rgba(255,255,255,0.06);padding:1px 6px;border-radius:4px;color:#fbbf24;">UserWarning: X does not have valid feature names</code>. This is <strong style="color:var(--text);">not an error</strong> — it is a minor sklearn version notice indicating the model was trained with a named DataFrame column but is being predicted with a plain array. The prediction still runs correctly. To suppress it, the fix is simply: <code style="background:rgba(255,255,255,0.06);padding:1px 6px;border-radius:4px;color:#fbbf24;">model.predict(pd.DataFrame([[value]], columns=['area']))</code> instead of a raw list.
+        </p>
+      </div>
+    </div>
+
+    <div class="nb-wrap">
+      <div class="nb-bar">
+        <div class="nb-dot" style="background:#ff5f56"></div>
+        <div class="nb-dot" style="background:#ffbd2e"></div>
+        <div class="nb-dot" style="background:#27c93f"></div>
+        <div class="nb-title-bar">Simple_HousePricePrediction.ipynb — Local HTML Preview</div>
+      </div>
+      <iframe
+        id="nbFrame"
+        class="nb-iframe"
+        src="assets/Simple_HousePricePrediction.html"
+        title="House Price Prediction Notebook"
+      ></iframe>
+    </div>
+    <p style="margin-top:12px;font-size:.82rem;color:var(--text-dim);">📓 Rendered locally from the actual .ipynb file · No external service required · <a href="https://github.com/nihalparakkottu/Simple_HousePricePrediction" target="_blank" style="color:var(--blue-light)">View source on GitHub ↗</a></p>
+  </div>
+</section>
+
+<!-- Methodology -->
+<section class="project-section" style="background:var(--bg2);">
+  <div class="container">
+    <span class="section-label">Project Workflow</span>
+    <h2 class="section-title" style="font-size:1.8rem;">How I Built It</h2>
+    <div class="methodology-grid">
+      <div class="method-card reveal">
+        <div class="method-icon">🔍</div>
+        <div class="method-title">1. Data Exploration</div>
+        <div class="method-desc">Loaded the housing dataset, inspected data types, distributions, and identified the key predictor variable (area) for price prediction.</div>
+      </div>
+      <div class="method-card reveal reveal-delay-1">
+        <div class="method-icon">🧹</div>
+        <div class="method-title">2. Data Preprocessing</div>
+        <div class="method-desc">Handled missing values using Pandas, normalized numerical features, and prepared clean training/test splits using Scikit-Learn's train_test_split.</div>
+      </div>
+      <div class="method-card reveal reveal-delay-2">
+        <div class="method-icon">🤖</div>
+        <div class="method-title">3. Model Training</div>
+        <div class="method-desc">Applied Simple Linear Regression from Scikit-Learn to learn the relationship between house area and price from the training dataset.</div>
+      </div>
+      <div class="method-card reveal">
+        <div class="method-icon">📊</div>
+        <div class="method-title">4. Evaluation & Visualisation</div>
+        <div class="method-desc">Evaluated model performance using R² score and MSE. Visualised the regression line against actual data points using Matplotlib and Seaborn.</div>
+      </div>
+    </div>
+
+    <div class="tech-tags reveal" style="margin-top:32px;">
+      <span class="tech-tag">🐍 Python 3</span>
+      <span class="tech-tag">📦 Pandas</span>
+      <span class="tech-tag">🔢 NumPy</span>
+      <span class="tech-tag">🤖 Scikit-Learn</span>
+      <span class="tech-tag">📈 Matplotlib</span>
+      <span class="tech-tag">🎨 Seaborn</span>
+      <span class="tech-tag">📓 Jupyter Notebook</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2025 <span>Muhammed Nihal Parakkottu</span> · <a href="index.html" style="color:var(--blue-light)">← Back to Portfolio</a></p>
+  </div>
+</footer>
+
+<script>
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.12 });
+revealEls.forEach(el => obs.observe(el));
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>
